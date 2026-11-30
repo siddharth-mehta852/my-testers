@@ -47,7 +47,13 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     png = adb("exec-out", "screencap", "-p", raw=True)
     png = png[png.find(b"\x89PNG"):] if b"\x89PNG" in png else png  # foldables print a warning first
-    img = color_filter.apply(Image.open(io.BytesIO(png)).convert("RGB"))
+    try:
+        img = color_filter.apply(Image.open(io.BytesIO(png)).convert("RGB"))
+    except Exception:  # FLAG_SECURE windows (login, wallet screens) refuse screencap
+        size = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+        img = Image.new("RGB", (int(size[1]), int(size[2])) if size else (1080, 1920))
+        print("SECURE SCREEN: the app blocks screenshots here, so the image is black. "
+              "Work from the element list below: it gives each field and button with its position.")
     w, h = img.size
     img.resize((w // 2, h // 2)).save(out / f"{nn}.png")
     print(f"screenshot: {out}/{nn}.png (screen {w}x{h}; image is half size: multiply positions read on it by 2)")

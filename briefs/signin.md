@@ -6,16 +6,25 @@ test account, then explore the app like your persona would, toward its `goal`.
 
 ## The test account
 
-The account is in two environment variables, `TEST_EMAIL` and `TEST_PASSWORD`.
-Never print, echo, read out or write their values anywhere: not in report.md,
-not in findings.json, not in a command you show. Type them only through the
-variable, so the value never appears in your commands:
+The account is kept in repo secrets that you never see. To type it, tap the
+field first, then run exactly (same on Android and iOS):
 
-- Android: `python3 scripts/android/type.py "$TEST_EMAIL"` and `python3 scripts/android/type.py "$TEST_PASSWORD"`
-- iOS: `python3 scripts/ios/type.py "$TEST_EMAIL"` and `python3 scripts/ios/type.py "$TEST_PASSWORD"`
+- `python3 scripts/type_secret.py email`
+- `python3 scripts/type_secret.py password`
 
-In the report, call them "the test e-mail" and "the test password". If either
-variable is empty, say so in the report and stop: do not sign up instead.
+Do not try to read, print or echo the values, and do not use `$TEST_...`
+variables in commands. In the report, call them "the test e-mail" and "the test
+password". If the script says a secret is missing, report it and stop: do not
+sign up instead.
+
+## Screens that block screenshots
+
+Login and wallet screens often block screenshots. `screen.py` then says
+SECURE SCREEN and saves a black image: that is expected, not a bug to report as
+major. Work from the element list it prints (each field and button with its
+position): tap the e-mail field, type, tap the password field, type, tap the
+button. Take a screenshot after each step to read the element list again, and
+check from it that the fields are filled (the e-mail text, a masked password).
 
 ## Steps
 
