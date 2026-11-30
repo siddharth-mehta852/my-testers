@@ -339,6 +339,8 @@ jobs:
           APP_SOURCE: ${{ inputs.source_repo || github.repository }}
           APP_REF: ${{ inputs.ref }}
           APP_COMMIT: ${{ needs.build-android.outputs.app_commit }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}         # test account for briefs/signin.md
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -451,6 +453,8 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           RECORD_VIDEO: ${{ inputs.record_video }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}         # test account for briefs/signin.md
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
         run: bash scripts/ios/run_agent.sh
 
       - name: Encrypt results
