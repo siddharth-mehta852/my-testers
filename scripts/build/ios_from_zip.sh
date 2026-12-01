@@ -12,6 +12,13 @@ P=$(find "$SRC" -maxdepth 3 -name '*.xcworkspace' -not -path '*.xcodeproj/*' -no
 if [ -n "$P" ]; then K=-workspace; else P=$(find "$SRC" -maxdepth 3 -name '*.xcodeproj' | head -1); K=-project; fi
 [ -n "$P" ] || { echo "No Xcode project in the zip"; exit 1; }
 D=$(dirname "$P"); [ -f "$D/Podfile" ] && (cd "$D" && pod install)
+# Binary packages (Facebook SDK...) are downloaded from GitHub releases and fail now and then: retry
+for try in 1 2 3; do
+  xcodebuild $K "$P" -resolvePackageDependencies -clonedSourcePackagesDirPath "$RUNNER_TEMP/dd/SourcePackages" \
+    -skipPackagePluginValidation && break
+  [ "$try" = 3 ] && { echo "Could not resolve Swift packages after 3 tries"; exit 1; }
+  echo "Package resolution failed (try $try), retrying in 30 s"; rm -rf ~/Library/Caches/org.swift.swiftpm/artifacts; sleep 30
+done
 echo "Building $SCHEME ($CONF) from $(basename "$P")"
 xcodebuild $K "$P" -scheme "$SCHEME" -configuration "$CONF" -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
